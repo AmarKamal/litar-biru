@@ -7,6 +7,13 @@ const W = {};
   const tex = (c, rx, ry, srgb = true) => { const t = new T.CanvasTexture(c); if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); } if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
   const std = (o) => new T.MeshStandardMaterial({ roughness: .85, metalness: 0, ...o });
   W.std = std; W.cv = cv; W.tex = tex;
+  const patchy = (m, amt, tint) => { m.onBeforeCompile = s => { s.uniforms.uT = { value: new T.Color(tint) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWp; uniform vec3 uT;
+float ph(vec2 p){ p = fract(p * vec2(.1031, .11369)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float pn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(ph(i), ph(i + vec2(1, 0)), f.x), mix(ph(i + vec2(0, 1)), ph(i + vec2(1, 1)), f.x), f.y); }`).replace('#include <map_fragment>', `#include <map_fragment>
+{ vec2 q = vWp.xz; float n = pn(q * .045) * .5 + pn(q * .21) * .32 + pn(q * .9) * .18; diffuseColor.rgb *= 1. + (n - .5) * ${amt.toFixed(2)}; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uT, smoothstep(.45, .8, pn(q * .08 + 31.)) ); }`); }; m.customProgramCacheKey = () => 'p' + amt; return m; };
 
   const speckle = (base, n, amp, sz = 1.6) => cv(512, 512, (g, w) => {
     g.fillStyle = base; g.fillRect(0, 0, w, w);
@@ -32,11 +39,11 @@ const W = {};
 
   /* sky */
   W.sky = mode => {
-    const pal = { day: ['#2f74c4', '#8fc0ea', '#dfeaf0', '#ffffff', .5], evening: ['#36518f', '#c98f7c', '#ffd49a', '#ffe9d0', .52], rain: ['#66717c', '#8b959d', '#a9b1b6', '#7b848b', .22] }[mode];
+    const pal = { day: ['#3f78b8', '#93bcdc', '#e3eaec', '#fbfaf6', .52], evening: ['#36518f', '#c98f7c', '#ffd49a', '#ffe9d0', .52], rain: ['#66717c', '#8b959d', '#a9b1b6', '#7b848b', .22] }[mode];
     const N = 128, g = new Float32Array(N * N).map(() => rnd());
     const v = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, q = (i, j) => g[((Y + j) & 127) * N + ((X + i) & 127)], u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b); return (q(0, 0) * (1 - u) + q(1, 0) * u) * (1 - w) + (q(0, 1) * (1 - u) + q(1, 1) * u) * w; };
     const c3 = s => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)), P = pal.slice(0, 4).map(c3);
-    const c = cv(1024, 512, (x, w, h) => {
+    const c = cv(1536, 768, (x, w, h) => {
       const im = x.createImageData(w, h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const el = Math.max(0, 1 - j / (h / 2)), k = j * w * 4 + i * 4, e = Math.pow(el, .55);
@@ -47,7 +54,7 @@ const W = {};
           const den = Math.min(1, Math.max(0, (f - pal[4]) * 5)) * Math.min(1, el * 7), sh = 1 - Math.max(0, f - pal[4] - .1) * (mode == 'rain' ? 1.6 : .9);
           r = r.map((q, z) => q + (P[3][z] * sh - q) * den * .92);
         }
-        if (j > h / 2) { const t = Math.min(1, (j - h / 2) / 26), gr = mode == 'rain' ? [92, 95, 97] : mode == 'evening' ? [104, 88, 76] : [104, 108, 98]; r = r.map((q, z) => q + (gr[z] - q) * t); }
+        if (j > h / 2) { const t = Math.min(1, (j - h / 2) / 38), gr = mode == 'rain' ? [92, 95, 97] : mode == 'evening' ? [104, 88, 76] : [104, 108, 98]; r = r.map((q, z) => q + (gr[z] - q) * t); }
         im.data[k] = r[0]; im.data[k + 1] = r[1]; im.data[k + 2] = r[2]; im.data[k + 3] = 255;
       }
       x.putImageData(im, 0, 0);
@@ -78,7 +85,7 @@ const W = {};
   function treeGeo() { const c = new T.Vector3(0, 4.6, 0), L = []; for (let i = 0; i < 46; i++) { const a = rnd() * 7, e = Math.acos(2 * rnd() - 1), r = .55 + rnd() * .45, s = 2 + rnd() * 1.5; const m = new T.Matrix4().compose(new T.Vector3(Math.sin(e) * Math.cos(a) * 2.5 * r, 4.6 + Math.cos(e) * 1.9 * r, Math.sin(e) * Math.sin(a) * 2.5 * r), new T.Quaternion().setFromEuler(new T.Euler(rnd() * 6, rnd() * 6, rnd() * 6)), new T.Vector3(s, s, s)); L.push([m, v => v.clone().sub(c).normalize()]); } return quadGeo(L); }
   function palmGeo() { const L = []; for (let i = 0; i < 22; i++) { const a = i * 2.4, tilt = .75 - i * .055; for (let k = 0; k < 3; k++) { const y = 5.2 + (k + .5) * Math.sin(tilt) * 1.15 - (k * k) * .26, d = .3 + (k + .5) * 1.15 * Math.cos(tilt * .7); const m = new T.Matrix4().makeRotationY(a).multiply(new T.Matrix4().makeTranslation(d, y, 0)).multiply(new T.Matrix4().makeRotationZ(tilt - k * .48)).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2 + .25)).multiply(new T.Matrix4().makeScale(1.35, 1.5, 1)); const g0 = m; L.push([g0, v => new T.Vector3(v.x * .2, .9, v.z * .2).normalize(), k]); } }
     const g = quadGeo(L), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, ((Math.floor(i / 6) % 3) + u.getX(i)) / 3); return g; }
-  const scatter = (parent, geo, mat, tgeo, tmat, spots, yk = 1) => { const A = new T.InstancedMesh(geo, mat, spots.length), B = new T.InstancedMesh(tgeo, tmat, spots.length), m = new T.Matrix4(); spots.forEach(([x, z, s, r], i) => { m.makeRotationY(r).scale(new T.Vector3(s, s * yk, s)).setPosition(x, 0, z); A.setMatrixAt(i, m); B.setMatrixAt(i, m); }); A.castShadow = B.castShadow = true; (W.leafy = W.leafy || []).push(A, B); A.receiveShadow = true; A.frustumCulled = B.frustumCulled = false; parent.add(A, B); };
+  const scatter = (parent, geo, mat, tgeo, tmat, spots, yk = 1) => { const A = new T.InstancedMesh(geo, mat, spots.length), B = new T.InstancedMesh(tgeo, tmat, spots.length), m = new T.Matrix4(), tc = new T.Color(); spots.forEach(([x, z, s, r], i) => { m.makeRotationY(r).scale(new T.Vector3(s, s * yk, s)).setPosition(x, 0, z); A.setMatrixAt(i, m); B.setMatrixAt(i, m); const k = (Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1, j = Math.abs(k); A.setColorAt(i, tc.setRGB(.74 + j * .42, .8 + j * .26, .62 + (1 - j) * .3)); }); A.castShadow = B.castShadow = true; (W.leafy = W.leafy || []).push(A, B); A.receiveShadow = true; A.frustumCulled = B.frustumCulled = false; parent.add(A, B); };
 
   /* facades */
     const shopTex = i => { const names = ['KEDAI RUNCIT MESRA', 'KOPITIAM PAK LANG', 'KLINIK SEJAHTERA', 'DOBI LAYAN DIRI', 'BENGKEL TAYAR JAYA', 'RESTORAN NASI KANDAR', 'KEDAI BUKU ILMU', 'FARMASI SIHAT'], cols = ['#c02a2a', '#0f6a50', '#1c4f9c', '#d98a00', '#5b2a7a', '#a5261c', '#13645f', '#3f7a2c'], wall = ['#e8dcc4', '#d9e0dc', '#efe7d8', '#dcd3c7'];
@@ -92,11 +99,12 @@ const W = {};
   W.solids = []; W.trunks = new Map(); const solid = (x, z, w, d) => W.solids.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
   W.build = scene => {
     const G = new T.Group(); scene.add(G);
-    const grass = std({ map: tex(speckle('#61803c', 26000, .13, 2.4), 260), roughness: 1 });
+    const blades = cv(512, 512, (g, s) => { g.fillStyle = '#55702f'; g.fillRect(0, 0, s, s); for (let i = 0; i < 15000; i++) { const x = rnd() * s, y = rnd() * s, k = rnd(), l = 5 + rnd() * 9; g.strokeStyle = `rgba(${52 + k * 78},${78 + k * 74},${26 + k * 34},.62)`; g.lineWidth = .8 + rnd(); for (const [a, b] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) { if ((a && Math.abs(x + a - s / 2) > s / 2 + 16) || (b && Math.abs(y + b - s / 2) > s / 2 + 16)) continue; g.beginPath(); g.moveTo(x + a, y + b); g.lineTo(x + a + (k - .5) * 7, y + b - l); g.stroke(); } } });
+    const grass = patchy(std({ map: tex(blades, 420), roughness: 1 }), .62, '#d8c98a');
     const g0 = new T.Mesh(new T.PlaneGeometry(1500, 1500), grass); g0.rotation.x = -Math.PI / 2; g0.position.set(0, -.05, -130); g0.receiveShadow = true; G.add(g0);
     const asphC = crack(speckle('#77777a', 30000, .22)), M = {
-      road: std({ map: tex(asphC, 1), roughness: .93, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
-      pad: std({ map: tex(crack(speckle('#8a8884', 30000, .2)), 1), roughness: .95 }),
+      road: patchy(std({ map: tex(asphC, 1), roughness: .93, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), .4, '#cfc8bd'),
+      pad: patchy(std({ map: tex(crack(speckle('#82807c', 30000, .2)), 1), roughness: .95 }), .42, '#c9c0b2'),
       conc: std({ map: tex(speckle('#a9a49a', 16000, .14), 1), roughness: .95 }),
       white: std({ color: '#e9e8e2', roughness: .8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
       yellow: std({ color: '#f2b400', roughness: .75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
@@ -113,7 +121,7 @@ const W = {};
 
     /* litar */
     { const [x0, z0, x1, z1] = SITE.pad; B.flat(M.pad, x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, 0, 0, 6); kerb(x0, z0, -5, z0, M.kb, M.kw); kerb(5, z0, x1, z0, M.kb, M.kw); kerb(x0, z1, x1, z1, M.kb, M.kw); kerb(x0, z0, x0, z1, M.kb, M.kw); kerb(x1, z0, x1, z1, M.kb, M.kw); }
-    const turf = std({ map: grass.map.clone(), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), course = std({ map: M.pad.map, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); turf.map.repeat.set(1, 1); turf.map.needsUpdate = true; turf.userData.flat = course.userData.flat = 1; W.M.course = course;
+    const turf = patchy(std({ map: grass.map.clone(), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), .5, '#dccb8c'), course = patchy(std({ map: M.pad.map, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), .42, '#c9c0b2'); turf.map.repeat.set(1, 1); turf.map.needsUpdate = true; turf.userData.flat = course.userData.flat = 1; W.M.course = course;
     const rim = ([x0, z0, x1, z1]) => { kerb(x0, z0, x1, z0, M.kb, M.kw, .2, .13); kerb(x0, z1, x1, z1, M.kb, M.kw, .2, .13); kerb(x0, z0, x0, z1, M.kb, M.kw, .2, .13); kerb(x1, z0, x1, z1, M.kb, M.kw, .2, .13); };
     const lawn = ([x0, z0, x1, z1]) => B.flat(turf, x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, .006, 0, 5.7);
     SITE.grass.forEach((g, i) => { lawn(g); if (i != 7 && i != 8) rim(g); }); SITE.moto.forEach(g => { lawn(g); rim(g); });
@@ -238,8 +246,12 @@ const W = {};
     for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) put(palms, 24 + i * 9 + (j % 2) * 4, -130 + j * 9, 1.15); for (let i = 0; i < 11; i++) for (let j = 0; j < 9; j++) put(palms, 30 + i * 13, -350 + j * 10, 1.2);
     for (let z = -345; z < -170; z += 14) put(palms, 192, z, 1.1);
     const coco = (x, z, s) => { palms.push([x, z, s * (.85 + rnd() * .4), rnd() * 6]); trunk(x, z); }; for (let z = -165; z < 200; z += 11) { coco(356 + rnd() * 10, z, 1.35); if (rnd() > .5) coco(342 + rnd() * 6, z + 5, 1.2); } for (let i = 0; i < 9; i++) { coco(-326.5, -336 + i * 20, 1.15); coco(-313, -330 + i * 20, 1.1); } for (let z = -120; z < 170; z += 24) coco(-333.5, z, 1.2); for (let i = 0; i < 70; i++) put(spots, -300 + rnd() * 90, -100 + rnd() * 270, 1.3); for (let i = 0; i < 60; i++) put(spots, 120 + rnd() * 185, -130 + rnd() * 295, 1.4); for (let i = 0; i < 90; i++) put(spots, -330 + rnd() * 540, 202 + rnd() * 60, 1.5);
-    scatter(G, treeGeo(), std({ map: leaf, alphaTest: .45, side: T.DoubleSide, roughness: 1 }), new T.CylinderGeometry(.13, .24, 4.4, 7).translate(0, 2.2, 0), M.trunk, spots, 1.15);
-    scatter(G, palmGeo(), std({ map: frond, alphaTest: .4, side: T.DoubleSide, roughness: 1 }), new T.CylinderGeometry(.24, .36, 5.2, 8).translate(0, 2.6, 0), M.trunk, palms);
+    scatter(G, treeGeo(), std({ map: leaf, alphaTest: .4, alphaToCoverage: true, color: '#f4f2dc', emissive: '#223008', emissiveIntensity: .55, side: T.DoubleSide, roughness: 1 }), new T.CylinderGeometry(.13, .24, 4.4, 7).translate(0, 2.2, 0), M.trunk, spots, 1.15);
+    { const tuft = tex(cv(128, 64, g => { for (let i = 0; i < 70; i++) { const x = 6 + rnd() * 116, k = rnd(), h = 18 + rnd() * 42; g.strokeStyle = `rgb(${96 + k * 70},${122 + k * 56},${52 + k * 30})`; g.lineWidth = 1.6 + rnd() * 1.6; g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x, 64 - h * .6, x + (rnd() - .5) * 24, 64 - h); g.stroke(); } })); tuft.anisotropy = 2;
+      const P = []; for (const [x0, z0, x1, z1] of [...SITE.grass, ...SITE.moto]) { const n = Math.min(520, (x1 - x0) * (z1 - z0) * .55); for (let i = 0; i < n; i++) { const edge = rnd() < .94, x = x0 + .4 + rnd() * (x1 - x0 - .8), z = z0 + .4 + rnd() * (z1 - z0 - .8); P.push(edge ? (rnd() < .5 ? [rnd() < .5 ? x0 + .3 + rnd() * .7 : x1 - .3 - rnd() * .7, z] : [x, rnd() < .5 ? z0 + .3 + rnd() * .7 : z1 - .3 - rnd() * .7]) : [x, z]); } }
+      const onLane = (x, z) => [[S_LANE.left, S_LANE.right], [Z_L, Z_R]].some(L => L.some(s => s.some((p, i) => i && (() => { const a = s[i - 1], dx = p[0] - a[0], dz = p[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) < 4; })()))) || (x > 54 && x < 67 && z > 82 && z < 97) || (x < -68 && (Math.hypot(x + 93, z - 104) < 8 || Math.hypot(x + 80.4, z - 104) < 8 || z < 56 || x > -75 || (x < -84 && z < 90)));
+      const Q = P.filter(p => !onLane(...p)), geo = quadGeo([0, 1.1, 2.2].map(a => [new T.Matrix4().makeRotationY(a).multiply(new T.Matrix4().makeTranslation(0, .1, 0)).multiply(new T.Matrix4().makeScale(.62, .22, 1)), null])), I = new T.InstancedMesh(geo, std({ map: tuft, alphaTest: .35, alphaToCoverage: true, side: T.DoubleSide, roughness: 1 }), Q.length), m = new T.Matrix4(); Q.forEach(([x, z], i) => { const s = .38 + rnd() * .42; I.setMatrixAt(i, m.makeRotationY(rnd() * 6).scale(new T.Vector3(s, s, s)).setPosition(x, .01, z)); }); I.receiveShadow = true; I.frustumCulled = false; I.layers.set(3); G.add(I); W.tufts = I; }
+    scatter(G, palmGeo(), std({ map: frond, alphaTest: .35, alphaToCoverage: true, color: '#efecd4', emissive: '#1e2a08', emissiveIntensity: .5, side: T.DoubleSide, roughness: 1 }), new T.CylinderGeometry(.24, .36, 5.2, 8).translate(0, 2.6, 0), M.trunk, palms);
     // distant hills
     const hm = new T.MeshBasicMaterial({ color: '#7d9a9c', fog: false }); W.hillMat = hm; { const p = []; const N = 90; for (let i = 0; i < N; i++) { const f = i => { const a = i / N * Math.PI * 2, h = 26 + 30 * Math.abs(Math.sin(a * 3.1) * Math.cos(a * 5.3 + 1)) + 10 * Math.sin(a * 17); return [Math.sin(a) * 900, Math.max(14, h), Math.cos(a) * 900 - 130]; }; const a = f(i), b = f((i + 1) % N); p.push(a[0], -5, a[2], b[0], -5, b[2], b[0], b[1], b[2], a[0], -5, a[2], b[0], b[1], b[2], a[0], a[1], a[2]); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); hm.side = T.DoubleSide; G.add(new T.Mesh(g, hm)); }
     // traffic lights
@@ -368,7 +380,7 @@ const W = {};
     ext([[-2.1, .855], [-1.6, .855], [-1.565, .8], [-1.62, .68], [-1.7, .5], [-2.1, .5]], 1.5, dark);
     B.box(sil, .52, .02, .02, -.43, .868, -1.55); B.box(sil, .1, .02, .02, .69, .868, -1.55); rbox(.44, .15, .012, .02, dark, -.43, .765, -1.585, -.42); B.box(blk, .07, .012, .01, -.43, .825, -1.553);
     // binnacle over the dials
-    ext([[-1.7, .97], [-1.63, 1.1], [-1.47, 1.125], [-1.44, 1.114], [-1.47, 1.106], [-1.61, 1.082], [-1.63, .95]], .46, dash, DX, .01); for (const x of [DX - .235, DX + .235]) ext([[-1.68, .95], [-1.62, 1.095], [-1.455, 1.118], [-1.52, .92]], .02, dash, x, .01);
+    ext([[-1.7, .97], [-1.63, 1.1], [-1.47, 1.125], [-1.44, 1.114], [-1.47, 1.106], [-1.61, 1.082], [-1.63, .95]], .46, dash, DX, .01); for (const x of [DX - .235, DX + .235]) ext([[-1.68, .95], [-1.62, 1.095], [-1.455, 1.118], [-1.578, .945]], .02, dash, x, .01);
     // centre stack: silver frame, screen, vents, climate knobs
     ext([[-1.68, .985], [-1.555, .97], [-1.475, .69], [-1.42, .42], [-1.7, .42]], .29, dark, 0, .016);
     const TL = -.28, P = (y) => -1.555 + (.97 - y) * .286; // face of the stack

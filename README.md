@@ -18,7 +18,9 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 **https://amarkamal.github.io/litar-biru/**
 
-Want it as a full screen phone app? See [app/](app/README.md) for the Flutter version.
+New here? Press **Learn to drive** in the menu: 13 short steps, with an arrow on the control to use.
+
+Android app: download `litar-biru.apk` from [Releases](https://github.com/AmarKamal/litar-biru/releases/tag/apk). It is built from [app/](app/README.md).
 
 On your own computer:
 
