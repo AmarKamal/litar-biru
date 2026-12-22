@@ -6,9 +6,9 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ![Driving on the real road](docs/jalan-raya.jpg)
 
-| Menu | Cabin |
+| Hill start | On a phone |
 |---|---|
-| ![Menu](docs/menu.jpg) | ![Cabin](docs/kabin.jpg) |
+| ![Hill start](docs/bukit.jpg) | ![Phone layout](docs/telefon.jpg) |
 
 ## Play
 
@@ -41,6 +41,22 @@ Then open http://localhost:8000. An internet connection is needed for three.js a
 
 ## Controls
 
+**Gear stick and pedals.** Drag the gear stick through its gate: 1 to 5 and R in the manual, P R N D in the auto. A manual gear only goes in with the clutch down. Press a pedal on screen and slide up to press harder, or use the keys.
+
+**Only what you need.** The button you need next appears under the instruction. Lights, wipers, hazards, camera and the rest are behind the **•••** button.
+
+### Phone
+
+| Thumb | Does |
+|---|---|
+| Left | Turn the steering wheel, tap its centre for the horn, signals above it |
+| Right | Pedals, gear stick and handbrake |
+| Tap the left edge, top or right edge of the view | Check the left, centre or right mirror |
+
+Sideways works best. **Clutch help** is on by default on phones: the clutch goes down by itself when you change gear or stop. Turn it off in the menu for full manual control, or turn it on for a computer.
+
+### Keyboard
+
 | Key | Action | Key | Action |
 |---|---|---|---|
 | ← → | Steer | Q / E | Left / right signal |
@@ -51,8 +67,6 @@ Then open http://localhost:8000. An internet connection is needed for three.js a
 | 1 to 5, N, R | Gears (manual) | B | Seat belt |
 | P, R, N, D | Gears (auto) | V / M | Practice camera / large mirrors |
 | Space | Handbrake | Esc | Pause |
-
-On a phone, use the on-screen steering wheel, pedals and buttons. Landscape works best.
 
 ## Malay voice
 
