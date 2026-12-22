@@ -13,7 +13,9 @@ const RPM = 60 / (2 * Math.PI);
 
 /* ---------- Litar layout ---------- */
 const HILL = { x: -40, w: 5, z0: 97, up: 85, top: 79, z1: 67, h: 1.5, boxA: 90.4, boxB: 89.0, pole: 90.36 };
+const BRIDGE = { x0: 175, x1: 285, z: 180, h: 3.2 };
 function groundY(x, z) {
+  if (x > BRIDGE.x0 && x < BRIDGE.x1 && Math.abs(z - BRIDGE.z) < 4.3) return BRIDGE.h * Math.sin((x - BRIDGE.x0) / (BRIDGE.x1 - BRIDGE.x0) * Math.PI) ** 2;
   if (Math.abs(x - HILL.x) > HILL.w / 2 + .3 || z > HILL.z0 || z < HILL.z1) return 0;
   const ramp = t => { // straight slope with short rounded ends
     const e = .07; t = clamp(t, 0, 1);
@@ -207,5 +209,12 @@ const K = 1.75;
 const ROUTE = makePath([[-K, 0], [-K, -150 + K, 6], [-200 - K, -150 + K, 9], [-200 - K, -350], ...ring(232, 395, 14), [-179, -370 - K], [200 + K, -370 - K, 9], [200 + K, -150 + K, 9], [K, -150 + K, 6], [K, -6]]);
 const LOOP_SAME = makePath([[-200 - K, -150 + K, 9], [-200 - K, -350], ...ring(232, 395, 14), [-179, -370 - K], [200 + K, -370 - K, 9], [200 + K, -150 + K, 9]], true);
 const LOOP_OPP = makePath([[-200 + K, -150 - K, 6], [200 - K, -150 - K, 6], [200 - K, -370 + K, 6], [-181, -370 + K], ...ring(128, 150, 3), [-200 + K, -350]], true);
+// outer ring road, one lane each way
+const RING_R = makePath([[-320 - K, -150 - K, 12], [320 + K, -150 - K, 12], [320 + K, 180 + K, 12], [-320 - K, 180 + K, 12]], true);
+const RING_L = makePath([[-320 + K, -150 + K, 8], [-320 + K, 180 - K, 8], [320 - K, 180 - K, 8], [320 - K, -150 + K, 8]], true);
+// every road centre line: [x0, z0, x1, z1, speed limit, name]
+const ROADS = [[0, 6, 0, -150, 30, 'Jalan Institut'], [-320, -150, 320, -150, 50, 'Jalan Utama'], [-200, -150, -200, -200, 50, 'Jalan Sekolah'], [-200, -200, -200, -300, 30, 'Jalan Sekolah'], [-200, -300, -200, -466, 50, 'Jalan Sekolah'], [-320, -370, 200, -370, 60, 'Jalan Melati'], [200, -370, 200, -150, 50, 'Jalan Taman Melati'], [320, -150, 320, 180, 70, 'Jalan Pantai'], [-320, 180, 320, 180, 70, 'Jalan Lingkaran Selatan'], [-320, -150, -320, 180, 70, 'Jalan Sawah'], [-200, -150, -200, 180, 50, 'Jalan Sungai'], [-320, -370, -320, -150, 50, 'Jalan Kampung']];
+const PLACES = [{ id: 'inst', n: ['Institut memandu', 'Driving institute'], x: 0, z: 20, go: [-K, -8, 0] }, { id: 'kedai', n: ['Deretan kedai', 'Shop row'], x: -110, z: -152, go: [-70, -150 + K, Math.PI / 2] }, { id: 'sek', n: ['Sekolah', 'School'], x: -202, z: -250, go: [-200 - K, -205, 0] }, { id: 'bul', n: ['Bulatan', 'Roundabout'], x: -200, z: -352, go: [-200 - K, -325, 0] }, { id: 'taman', n: ['Taman Melati', 'Taman Melati'], x: 200, z: -260, go: [200 + K, -340, Math.PI] }, { id: 'pantai', n: ['Pantai', 'Beach'], x: 322, z: 20, go: [320 + K, -60, Math.PI] }, { id: 'jam', n: ['Jambatan', 'Bridge'], x: 230, z: 180, go: [305, 180 + K, Math.PI / 2] }, { id: 'pasar', n: ['Pasar malam', 'Night market'], x: -90, z: 182, go: [-30, 180 + K, Math.PI / 2] }, { id: 'sawah', n: ['Sawah padi', 'Paddy fields'], x: -322, z: 40, go: [-320 - K, 130, 0] }, { id: 'kampung', n: ['Kampung', 'Village'], x: -320, z: -260, go: [-320 - K, -175, 0] }, { id: 'minyak', n: ['Stesen minyak', 'Petrol station'], x: -262, z: -146, go: [-215, -150 + K, Math.PI / 2] }];
+function nearRoad(x, z) { let b = null; for (const r of ROADS) { const dx = r[2] - r[0], dz = r[3] - r[1], L = Math.hypot(dx, dz), t = clamp(((x - r[0]) * dx + (z - r[1]) * dz) / L / L, 0, 1), px = r[0] + dx * t, pz = r[1] + dz * t, d = Math.hypot(x - px, z - pz); if (!b || d < b.d) b = { d, r, x: px, z: pz, h: Math.atan2(-dx, -dz) }; } return b; }
 const sAt = (P, x, z) => locate(P, x, z).s;
-if (typeof module != 'undefined') module.exports = { CAR, Car, LITAR, HILL, PARK, TIGA, ROUTE, LOOP_SAME, LOOP_OPP, sAt, pathAt, locate, hitsKerb, hitsPole, corners, tyres, toWorld, clamp, groundY };
+if (typeof module != 'undefined') module.exports = { RING_R, RING_L, ROADS, PLACES, nearRoad, CAR, Car, LITAR, HILL, PARK, TIGA, ROUTE, LOOP_SAME, LOOP_OPP, sAt, pathAt, locate, hitsKerb, hitsPole, corners, tyres, toWorld, clamp, groundY };

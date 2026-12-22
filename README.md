@@ -39,6 +39,12 @@ Then open http://localhost:8000. An internet connection is needed for three.js a
 - **Skip step** and **Skip part** move on, but skipped parts never count as passed.
 - Day, evening and rain. Bahasa Melayu and English.
 
+## Free drive
+
+No test and no marks. Explore the town, beach, bridge, night market, paddy fields, village and petrol station, with traffic on the road. There are 11 places to find. Open the map to jump to any place or road, and press **Reset** if you get stuck. Buildings, trees and other cars are solid.
+
+![Free drive at the beach](docs/pantai.jpg)
+
 ## Controls
 
 **Gear stick and pedals.** Drag the gear stick through its gate: 1 to 5 and R in the manual, P R N D in the auto. A manual gear only goes in with the clutch down. Press a pedal on screen and slide up to press harder, or use the keys.
