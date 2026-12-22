@@ -12,7 +12,7 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ## Play
 
-After GitHub Pages is turned on: https://amarkamal.github.io/litar-biru/
+**https://amarkamal.github.io/litar-biru/**
 
 On your own computer:
 
