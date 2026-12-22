@@ -93,6 +93,7 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `index.html` | Page and styles |
 | `data.js` | Test content, steps, marks and sources. Edit this to change what the game teaches |
 | `core.js` | Car physics, litar layout, road paths |
+| `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |
 | `world.js` | 3D world, car and cabin |
 | `game.js` | Controls, traffic, examiner, scoring, menus |
 | `voice/` | Optional voice recordings |
