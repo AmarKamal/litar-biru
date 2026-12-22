@@ -67,7 +67,7 @@ No test and no marks. Explore the town, beach, bridge, night market, paddy field
 | Right | Pedals, gear stick and handbrake |
 | Tap the left edge, top or right edge of the view | Check the left, centre or right mirror |
 
-Sideways works best. **Clutch help** is on by default on phones: the clutch goes down by itself when you change gear or stop. Turn it off in the menu for full manual control, or turn it on for a computer.
+Sideways works best. **Clutch help** is on by default: the clutch goes down by itself when you change gear or stop. Turn it off in the menu for full manual control.
 
 ### Keyboard
 
@@ -80,7 +80,7 @@ Sideways works best. **Clutch help** is on by default on phones: the clutch goes
 | Shift | Clutch (manual) | L / O / J | Lights / wipers / hazards |
 | C | Hold half clutch (manual) | K | Key and start engine |
 | 1 to 5, N, R | Gears (manual) | B | Seat belt |
-| P, R, N, D | Gears (auto) | V / M | Practice camera / large mirrors |
+| P, R, N, 1 | Gears (auto), 1 is D | V / M | Practice camera / large mirrors |
 | Space | Handbrake | Esc | Pause |
 
 ## Malay voice
