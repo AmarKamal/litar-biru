@@ -53,6 +53,10 @@ No test and no marks. Explore the town, beach, bridge, night market, paddy field
 
 ![Free drive at the beach](docs/pantai.jpg)
 
+**Street drive** is a fast arcade mode, separate from the lessons: W gas, S brake and reverse, A D steer, Space drift, Shift nitro.
+
+![Street drive](docs/laju.jpg)
+
 ## Controls
 
 **Gear stick and pedals.** Drag the gear stick through its gate: 1 to 5 and R in the manual, P R N D in the auto. A manual gear only goes in with the clutch down. Press a pedal on screen and slide up to press harder, or use the keys.
@@ -94,6 +98,7 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `index.html` | Page and styles |
 | `data.js` | Test content, steps, marks and sources. Edit this to change what the game teaches |
 | `core.js` | Car physics, litar layout, road paths |
+| `race.js` | Street drive: arcade handling, drifts, nitro, chase camera |
 | `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |
 | `world.js` | 3D world, car and cabin |
 | `game.js` | Controls, traffic, examiner, scoring, menus |
