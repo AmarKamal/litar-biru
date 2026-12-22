@@ -61,6 +61,16 @@ const LITAR = {
   z: { spawn: [32, 121, 0], limit: 180, stallFail: true, kerbs: [...polySeg(Z_L), ...polySeg(Z_R)], poles: [] }
 };
 
+// Site plan: asphalt pad, grass islands, road centre lines and the small roundabout. The 3D world and the map both draw from this.
+const SITE = {
+  pad: [-114, 8, 80, 134], split: -57.5,
+  grass: [[-48, 37.5, -43.3, 121.5], [-36.6, 37.5, -20.9, 43.5], [-36.6, 50.5, -20.9, 121.5], [-12, 37.5, -1.5, 43.5], [-12, 50.5, -1.5, 56], [-12, 57.6, 7, 121.5], [15.6, 58, 20.6, 121.5], [28, 37.5, 66.6, 71.2], [28, 78.8, 66.6, 121.5], [18.8, 37.5, 20.6, 43.5], [-46, 10.5, -8, 20], [62, 10.5, 77.5, 28.5]],
+  moto: [[-103.5, 45, -68.5, 119]],
+  ring: [[-52, 33, 71, 33], [71, 33, 71, 126], [-52, 126, 71, 126], [-52, 33, -52, 126]], roads: [[-37, 47, 0, 47], [18, 47, 24, 47], [24, 36.5, 24, 122.5], [27, 75, 67.5, 75], [-108, 40, -64, 40], [-108, 124, -64, 124], [-108, 40, -108, 124], [-64, 40, -64, 124]],
+  rb: { x: 9, z: 47, r: 8.6, inner: 3.6 }
+};
+const lanePoly = (L) => [...L.left, ...L.right.slice().reverse()];
+
 /* ---------- Geometry helpers ---------- */
 const toWorld = (c, lx, lz) => [c.x + lx * Math.cos(c.h) + lz * Math.sin(c.h), c.z - lx * Math.sin(c.h) + lz * Math.cos(c.h)];
 const toLocal = (c, wx, wz) => { const a = wx - c.x, b = wz - c.z; return [a * Math.cos(c.h) - b * Math.sin(c.h), a * Math.sin(c.h) + b * Math.cos(c.h)]; };

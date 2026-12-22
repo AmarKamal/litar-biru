@@ -8,6 +8,8 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ![The training car](docs/kereta.jpg)
 
+![The litar from above](docs/litar.jpg)
+
 | Hill start | On a phone |
 |---|---|
 | ![Hill start](docs/bukit.jpg) | ![Phone layout](docs/telefon.jpg) |
@@ -15,6 +17,8 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 ## Play
 
 **https://amarkamal.github.io/litar-biru/**
+
+Want it as a full screen phone app? See [app/](app/README.md) for the Flutter version.
 
 On your own computer:
 
