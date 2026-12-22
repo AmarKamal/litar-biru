@@ -57,6 +57,10 @@ No test and no marks. Explore the town, beach, bridge, night market, paddy field
 
 ![Street drive](docs/laju.jpg)
 
+In Free drive and Street drive the car can be damaged. Press Backspace or **Repair** to fix it.
+
+![Crash damage](docs/langgar.jpg)
+
 ## Controls
 
 **Gear stick and pedals.** Drag the gear stick through its gate: 1 to 5 and R in the manual, P R N D in the auto. A manual gear only goes in with the clutch down. Press a pedal on screen and slide up to press harder, or use the keys.
@@ -98,6 +102,7 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `index.html` | Page and styles |
 | `data.js` | Test content, steps, marks and sources. Edit this to change what the game teaches |
 | `core.js` | Car physics, litar layout, road paths |
+| `crash.js` | Crash physics and damage: dents, glass, loose parts, wheels, airbag |
 | `race.js` | Street drive: arcade handling, drifts, nitro, chase camera |
 | `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |
 | `world.js` | 3D world, car and cabin |

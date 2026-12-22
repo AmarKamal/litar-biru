@@ -15,7 +15,7 @@ function raceDrive(dt) {
   RC.sh -= dt; const on = (I.clu || I.tc) && RC.nos > .02 && gas > .1 && f > 3 ? 1 : 0; RC.on += (on - RC.on) * Math.min(1, dt * 7); RC.nos = clamp(RC.nos + (on ? -.3 : .055 + RC.D * .16) * dt, 0, 1);
   const rpm = () => Math.max(950, v / TOPS[RC.g] * 6700); if (RC.sh < -.25 && f > 0) { if (rpm() > 6350 && RC.g < 5 && c.thr > .2) shiftTo(RC.g + 1); else if (RC.g > 1 && v / TOPS[RC.g - 1] * 6700 < 4900) shiftTo(RC.g - 1); }
   const max = 50 + RC.on * 12; let a = 0;
-  if (f > -.4) { a = c.thr * (RC.sh > 0 ? .25 : 1) * (9.2 + RC.on * 7) * Math.max(0, 1 - (v / max) ** 1.7); if (c.brk > .05 && f > .3) a -= c.brk * 14; else if (c.brk > .05 && c.thr < .1) a = -5.5 * c.brk; }
+  if (f > -.4) { a = c.thr * (RC.sh > 0 ? .25 : 1) * (9.2 + RC.on * 7) * (1 - DM.eng * .3) * Math.max(0, 1 - (v / max) ** 1.7); if (c.brk > .05 && f > .3) a -= c.brk * 14; else if (c.brk > .05 && c.thr < .1) a = -5.5 * c.brk; }
   else a = c.thr > .05 ? 15 * c.thr : c.brk > .05 ? -5.5 * c.brk * Math.max(0, 1 - v / 12) : 0;
   const roll = (.9 + .0016 * v * v + hb * 4.5) * (c.thr > .1 && f > 0 && !hb ? .25 : 1); f += a * dt; if (!(c.brk > .05 && v < .5)) f = Math.abs(f) < roll * dt && !a ? 0 : f - Math.sign(f) * Math.min(Math.abs(f), roll * dt);
   // turning. A drift starts with the handbrake and lasts while the car is sideways and on the gas
@@ -32,23 +32,17 @@ function raceDrive(dt) {
 }
 function shiftTo(g) { const up = g > RC.g; RC.g = g; RC.sh = up ? .13 : .05; Snd.gear(1, false); FEEL.kick(up ? .7 : .3); buzz(12); if (up && car.thr > .7) Snd.hit(170, .1, .5, 'lowpass', .03); }
 
-/* hitting something: scrape along it when there is a way past, bounce back when there is not */
-function raceHit() {
-  const c = car, v = Math.abs(c.v), dir = Math.sign(c.v) || 1, k = Math.min(3, v / 6); c.x = G.px; c.z = G.pz; c.h = G.ph0; if (k > .35 && !(G.cool.hit > G.t)) { G.cool.hit = G.t + .25; Snd.hit(140, .5, 1); Snd.hit(900, .25, .5, 'bandpass'); FEEL.kick(k); buzz(80); }
-  for (const da of [.08, -.08, .2, -.2, .4, -.4]) { const h = G.ph0 + da; c.h = h; c.x = G.px - Math.sin(h) * .25 * dir; c.z = G.pz - Math.cos(h) * .25 * dir; if (!hitAny()) { c.v *= 1 - Math.abs(da) * 1.4; c.vs = 0; G.px = c.x; G.pz = c.z; G.ph0 = h; return; } }
-  c.x = G.px; c.z = G.pz; c.h = G.ph0; c.v = -dir * Math.max(1.8, v * .3); c.vs = 0; RC.w = 0;
-}
 // no progress for three seconds with a pedal down: back to the nearest road
 function raceStuck(dt) { const c = car, q = RC.st || (RC.st = { x: c.x, z: c.z, t: 0 }); if (Math.hypot(c.x - q.x, c.z - q.z) > 5 || (!I.up && !I.tg && !I.dn && !I.tb)) { q.x = c.x; q.z = c.z; q.t = 0; } else if ((q.t += dt) > 3) { RC.st = null; const n = nearRoad(c.x, c.z); jump(n.x, n.z, n.h); } }
 
 /* tyre smoke and tyre marks */
 const FX = (() => { const s = W.scene, t = W.tex(W.cv(64, 64, g => { const d = g.createRadialGradient(32, 32, 2, 32, 32, 31); d.addColorStop(0, 'rgba(255,255,255,.85)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); })), P = Array.from({ length: 48 }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: '#dfe3e6', transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; m.t = 9; s.add(m); return m; });
   const N = 700, a = new Float32Array(N * 18), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#101113', transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 })); m.frustumCulled = false; s.add(m); return { P, i: 0, N, a, g, k: 0, last: {} }; })();
-function puff(x, z, q) { const p = FX.P[FX.i++ % FX.P.length]; p.t = 0; p.q = q; p.visible = true; p.position.set(x + Math.random() * .3 - .15, .25, z + Math.random() * .3 - .15); p.vx = Math.random() - .5; p.vz = Math.random() - .5; }
+function puff(x, z, q, y = .25) { const p = FX.P[FX.i++ % FX.P.length]; p.t = 0; p.q = q; p.visible = true; p.position.set(x + Math.random() * .3 - .15, y, z + Math.random() * .3 - .15); p.vx = Math.random() - .5; p.vz = Math.random() - .5; }
 function puffs(dt) { for (const p of FX.P) if (p.visible) { p.t += dt; const k = p.t / 1.1; if (k > 1) { p.visible = false; continue; } p.position.x += p.vx * dt; p.position.z += p.vz * dt; p.position.y += dt * .9; p.scale.setScalar(.7 + k * 2.8); p.material.opacity = .38 * p.q * (1 - k); } }
 function skid(id, x, z, h) { const cx = Math.cos(h) * .085, cz = -Math.sin(h) * .085, y = car.y + .025, L = FX.last[id]; if (L && Math.hypot(L.x - x, L.z - z) < .28) return; if (L && Math.hypot(L.x - x, L.z - z) < 4) { const o = (FX.k++ % FX.N) * 18, q = [L.a, L.b, L.c, L.d, x - cx, z - cz, x + cx, z + cz], T = [0, 2, 4, 4, 2, 6]; T.forEach((j, i) => { FX.a[o + i * 3] = q[j]; FX.a[o + i * 3 + 1] = y; FX.a[o + i * 3 + 2] = q[j + 1]; }); FX.g.attributes.position.needsUpdate = true; } FX.last[id] = { x, z, a: x - cx, b: z - cz, c: x + cx, d: z + cz }; }
 function skidCut() { FX.last = {}; }
-function raceClear() { FX.P.forEach(p => p.visible = false); FX.a.fill(0); FX.g.attributes.position.needsUpdate = true; skidCut(); body.rotation.set(0, 0, 0); }
+function raceClear() { FX.P.forEach(p => p.visible = false); FX.a.fill(0); FX.g.attributes.position.needsUpdate = true; skidCut(); body.rotation.set(0, 0, 0); DM.repair(); }
 
 /* chase camera: swings behind the way the car is moving, pulls back and widens with speed */
 function raceCam(dt) {

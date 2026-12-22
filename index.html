@@ -100,7 +100,7 @@ button.sw{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid rg
     await show(.08, 'Memuatkan enjin 3D…', 'Loading the 3D engine…'); await get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js');
     await show(.35, 'Memuatkan data ujian…', 'Loading the test data…'); await get('core.js'); await get('sound.js'); await get('data.js'); await get('world.js');
     await show(.5, 'Membina litar dan bandar…', 'Building the litar and town…'); W.scene = new THREE.Scene(); W.build(W.scene);
-    await show(.75, 'Menyediakan kereta…', 'Preparing the car…'); await get('race.js'); await get('game.js');
+    await show(.75, 'Menyediakan kereta…', 'Preparing the car…'); await get('race.js'); await get('crash.js'); await get('game.js');
     await show(.92, 'Hampir siap…', 'Almost ready…'); boot(); await show(1, 'Sedia', 'Ready');
     const l = document.getElementById('load'); l.classList.add('out'); setTimeout(() => l.remove(), 600);
   } catch (e) { console.error(e); msg.textContent = en ? 'Could not load. Check your internet, then try again.' : 'Gagal dimuatkan. Semak internet, kemudian cuba lagi.'; const b = document.createElement('button'); b.className = 'pri'; b.textContent = en ? 'Try again' : 'Cuba lagi'; b.onclick = () => location.reload(); document.getElementById('load').append(b); } })();
