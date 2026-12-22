@@ -6,6 +6,8 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ![Driving on the real road](docs/jalan-raya.jpg)
 
+![The training car](docs/kereta.jpg)
+
 | Hill start | On a phone |
 |---|---|
 | ![Hill start](docs/bukit.jpg) | ![Phone layout](docs/telefon.jpg) |
@@ -37,7 +39,7 @@ Then open http://localhost:8000. An internet connection is needed for three.js a
 - Manual has a real clutch: it can stall, creep and hold on the hill at the biting point.
 - Practice mode coaches you. **Take the full test** runs every part and ends with a result slip.
 - **Skip step** and **Skip part** move on, but skipped parts never count as passed.
-- Day, evening and rain. Bahasa Melayu and English.
+- Six car colours. Day, evening and rain. Bahasa Melayu and English.
 
 ## Free drive
 
@@ -93,4 +95,4 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 
 This is a practice tool, not an official one. Litar sizes, manual gear ratios and most road-fault marks are estimates; the in-game Handbook lists them with the sources. Rules differ slightly between institutes, so follow your instructor and the JPJ officer.
 
-The car is an original design at Axia size. This project is not affiliated with JPJ or Perodua.
+The car is an original design at Axia size, not a copy of the real model. This project is not affiliated with JPJ or Perodua.
