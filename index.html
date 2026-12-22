@@ -13,6 +13,15 @@ kbd{font:600 14px "Barlow Condensed",Arial;background:#fff;color:#101820;border-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas>
+<style>
+#load{position:fixed;inset:0;z-index:20;background:#0b1a2e;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px;transition:opacity .5s}#load.out{opacity:0;pointer-events:none}
+#load svg{width:112px;height:112px;animation:steer 2.6s ease-in-out infinite}@keyframes steer{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(38deg)}}
+#load h1{font-size:40px}#load p{color:var(--mut);min-height:24px}
+.bar{width:min(320px,76vw);height:16px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:100%;transform:scaleX(.04);transform-origin:0 0;transition:transform .45s ease-out;background:var(--yel)}
+#fade{position:fixed;inset:0;z-index:2;background:#0b1a2e;opacity:0;pointer-events:none}#fade.go{animation:fd .55s ease-out}@keyframes fd{0%,25%{opacity:1}100%{opacity:0}}
+#menu.in{animation:mi .5s ease-out}@keyframes mi{from{opacity:0}to{opacity:1}}
+</style>
+<div id="load" role="status"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke="#f3f6f9" stroke-width="9"/><path d="M12 48h28M60 48h28M50 60v28" stroke="#f3f6f9" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="50" r="13" fill="#0b4ea2" stroke="#f3f6f9" stroke-width="4"/></svg><h1>Litar Biru</h1><div class="bar"><i id="lbar"></i></div><p id="lmsg">Memuatkan / Loading…</p></div><div id="fade"></div>
 
 <style>
 #menu{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,rgba(7,19,35,.95) 0,rgba(7,19,35,.88) 480px,rgba(7,19,35,.1) 900px)}
@@ -26,11 +35,11 @@ select{font:600 17px "Barlow Condensed",Arial;color:var(--ink);background:#1b2c4
 button.sw{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.35)}button.sw[aria-pressed=true]{border-color:#fff;outline:3px solid var(--yel)}#exam{width:100%;font-size:24px;min-height:58px;margin:4px 0}#freeb{width:100%;min-height:58px;background:#137a43;margin:4px 0;line-height:1.15}#freeb:hover{background:#1a9152}#freeb b{display:block;font-size:24px}#freeb small{font:14.5px/1.3 Barlow,Arial}.book h3{font-size:23px;margin:24px 0 6px;color:var(--yel)}.book ol,.book ul{margin:0;padding-left:22px}.book li{margin:5px 0;overflow-wrap:anywhere}.book small{color:var(--mut);font-size:14.5px}.book table{width:100%;border-collapse:collapse}.book td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.14)}.book td:last-child{text-align:right;font-weight:600}
 @media(max-width:700px){#menu{background:rgba(7,19,35,.88)}}
 </style>
-<main id="menu"><div class="kb"></div><div class="wrap">
+<main id="menu" hidden><div class="kb"></div><div class="wrap">
 <h1 id="ttl"></h1><p class="sub" id="sub"></p>
 <div class="row" id="optType"></div><div class="row" id="optCol"></div><div class="row" id="optWx"></div><div class="row" id="optMisc"></div><div class="row" id="optVoice"></div>
 <button class="pri" id="exam"></button><button id="freeb"></button>
-<div class="row tabs" id="tabs"></div><div id="tabBody"><p>Memuatkan / Loading…</p></div>
+<div class="row tabs" id="tabs"></div><div id="tabBody"></div>
 </div></main>
 
 <style>
@@ -75,6 +84,20 @@ button.sw{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid rg
 <div class="hud" id="drawer" hidden></div><button class="hud" id="hb"><i></i><span></span></button><div class="hud" id="gate"></div></div>
 <div class="hud" id="cams" hidden></div><div id="hots"></div></div>
 <div id="modal"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-<script src="core.js"></script><script src="data.js"></script><script src="world.js"></script><script src="game.js"></script>
+<script>
+// Loads one step at a time and lets the screen redraw in between, so the bar shows real progress
+{
+  const bar = document.getElementById('lbar'), msg = document.getElementById('lmsg'), en = (() => { try { return JSON.parse(localStorage.getItem('litarbiru.v1')).set.lang != 'ms'; } catch (e) { return true; } })();
+  const show = (p, ms, e) => { bar.style.transform = `scaleX(${p})`; msg.textContent = en ? e : ms; return new Promise(r => { let d = 0; const f = () => d++ || r(); requestAnimationFrame(() => setTimeout(f, 30)); setTimeout(f, 200); }); };
+  const get = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+  (async () => { try {
+    await show(.08, 'Memuatkan enjin 3D…', 'Loading the 3D engine…'); await get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js');
+    await show(.35, 'Memuatkan data ujian…', 'Loading the test data…'); await get('core.js'); await get('data.js'); await get('world.js');
+    await show(.5, 'Membina litar dan bandar…', 'Building the litar and town…'); W.scene = new THREE.Scene(); W.build(W.scene);
+    await show(.75, 'Menyediakan kereta…', 'Preparing the car…'); await get('game.js');
+    await show(.92, 'Hampir siap…', 'Almost ready…'); boot(); await show(1, 'Sedia', 'Ready');
+    const l = document.getElementById('load'); l.classList.add('out'); setTimeout(() => l.remove(), 600);
+  } catch (e) { console.error(e); msg.textContent = en ? 'Could not load. Check your internet, then try again.' : 'Gagal dimuatkan. Semak internet, kemudian cuba lagi.'; const b = document.createElement('button'); b.className = 'pri'; b.textContent = en ? 'Try again' : 'Cuba lagi'; b.onclick = () => location.reload(); document.getElementById('load').append(b); } })();
+}
+</script>
 </body></html>
