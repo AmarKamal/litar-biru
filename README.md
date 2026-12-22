@@ -73,9 +73,10 @@ Sideways works best. **Clutch help** is on by default on phones: the clutch goes
 
 | Key | Action | Key | Action |
 |---|---|---|---|
-| ← → | Steer | Q / E | Left / right signal |
-| ↑ | Accelerator | F / T / G | Left / centre / right mirror |
-| ↓ | Brake | H | Horn |
+| A D or ← → | Steer | Q / E | Left / right signal |
+| W or ↑ | Accelerator | F / T / G | Left / centre / right mirror |
+| X / Z | Next gear / gear before | Enter | Press the yellow button |
+| S or ↓ | Brake | H | Horn |
 | Shift | Clutch (manual) | L / O / J | Lights / wipers / hazards |
 | C | Hold half clutch (manual) | K | Key and start engine |
 | 1 to 5, N, R | Gears (manual) | B | Seat belt |
