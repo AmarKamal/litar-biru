@@ -8,6 +8,10 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ![The training car](docs/kereta.jpg)
 
+![Inside the car, with the digital meter and reverse camera](docs/dalam.jpg)
+
+The centre screen shows the time and trip. In Free drive and Street drive it becomes a reverse camera when you select R. Lessons keep the camera off, so you practise with the mirrors.
+
 ![The litar from above](docs/litar.jpg)
 
 | Hill start | On a phone |
