@@ -16,8 +16,11 @@ const HILL = { x: -40, w: 5, z0: 97, up: 85, top: 79, z1: 67, h: 1.5, boxA: 90.4
 const BRIDGE = { x0: 175, x1: 285, z: 180, h: 3.2 };
 // speed bumps across the outer roads (x, z)
 const HUMPS = [[-320, -262], [-320, -258.4], [-320, -200], [-200, -70], [-200, -66.4], [-200, 40], [320, 30], [320, 33.6], [320, 100]];
-function groundY(x, z) {
+function humpAt(x, z) {
   for (const [a, b] of HUMPS) if (Math.abs(x - a) < 3.5 && Math.abs(z - b) < .75) return .085 * Math.cos((z - b) / .75 * Math.PI / 2) ** 2;
+  return 0;
+}
+function groundY(x, z) {
   if (x > BRIDGE.x0 && x < BRIDGE.x1 && Math.abs(z - BRIDGE.z) < 4.3) return BRIDGE.h * Math.sin((x - BRIDGE.x0) / (BRIDGE.x1 - BRIDGE.x0) * Math.PI) ** 2;
   if (Math.abs(x - HILL.x) > HILL.w / 2 + .3 || z > HILL.z0 || z < HILL.z1) return 0;
   const ramp = t => { // straight slope with short rounded ends
