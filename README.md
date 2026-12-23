@@ -103,11 +103,16 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `data.js` | Test content, steps, marks and sources. Edit this to change what the game teaches |
 | `core.js` | Car physics, litar layout, road paths |
 | `crash.js` | Crash physics and damage: dents, glass, loose parts, wheels, airbag |
+| `mod.js` | "Use your own car": shows a .kn5 model from the player's own computer |
 | `race.js` | Street drive: arcade handling, drifts, nitro, chase camera |
 | `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |
 | `world.js` | 3D world, car and cabin |
 | `game.js` | Controls, traffic, examiner, scoring, menus |
 | `voice/` | Optional voice recordings |
+
+## Use your own car
+
+On a computer, the menu has **Use your own car (.kn5)**. Choose a car model file you already have. It is read in your browser and kept there; it is never uploaded and is not part of this repo. Check the maker's rules before sharing any model.
 
 ## Accuracy
 
