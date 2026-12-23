@@ -1,7 +1,7 @@
 // core.js: car physics, litar layout and road paths. No graphics here, so it can be tested on its own.
 // World: x = east, z = south, metres. Heading h: forward = (-sin h, -cos h); h = 0 faces north.
 const CAR = {
-  L: 2.455, W: 1.62, front: 3.175, rear: 0.465, track: 0.705, R: 0.285, mass: 960, // Axia 1.0 plus two people
+  L: 2.455, W: 1.62, front: 3.175, rear: 0.465, track: 0.705, R: 0.285, mass: 1020, // 890 kg car plus two people
   maxSteer: 0.675,           // front wheel angle that gives the 4.5 m turning radius
   wheelTurns: 1.6,           // steering wheel turns from centre to full lock
   manual: { gears: [0, 3.416, 1.947, 1.25, 0.865, 0.707], rev: -3.143, final: 4.5, T: 91, peak: 4400 },
