@@ -9,7 +9,7 @@ const LIFE = (() => {
   const add = (a, still, kid) => { const w = Math.random() < .5, t = w && Math.random() < .75; V.push({ x: 0, z: 0, a, still, k: Math.random(), dir: Math.random() < .5 ? 1 : -1, off: R0(-.5, .5), v: R0(.95, 1.5), h: 0, ph: Math.random() * 6, rest: 0, fx: 0, fz: 0, run: 0, s: kid ? R0(.68, .82) : R0(.93, 1.05), c: [pick(SH), pick(TR), pick(SK), t ? pick(TU) : pick(['#15120f', '#2a1c12', '#1b1b1e'])], tud: t, skirt: t && Math.random() < .7 }); };
   for (const q of WALK) for (let i = 0; i < q[4]; i++) add(q, 0, q[5]); for (const q of STAND) add([q[0], q[1], q[0], q[1]], 1);
   for (const p of V) { p.x = p.a[0] + (p.a[2] - p.a[0]) * p.k; p.z = p.a[1] + (p.a[3] - p.a[1]) * p.k; p.h = p.still ? (p.z > 180 ? Math.PI : p.x > 330 ? Math.PI / 2 : R0(0, 6)) : 0; }
-  const N = V.length, M = o => new T.MeshStandardMaterial({ roughness: .85, ...o }), cap = (r, l, y) => new T.CapsuleGeometry(r, l, 4, 9).translate(0, y, 0), G = {
+  const N = V.length, M = o => LOOK.mat('move', o), cap = (r, l, y) => new T.CapsuleGeometry(r, l, 4, 9).translate(0, y, 0), G = {
     body: [cap(.16, .44, 1.14).scale(1, 1, .74), 0], armL: [cap(.045, .44, -.25), 0], armR: [cap(.045, .44, -.25), 0], head: [new T.SphereGeometry(.113, 14, 11).scale(.92, 1.12, 1).translate(0, 1.64, 0), 2], neck: [cap(.048, .1, 1.5), 2],
     legL: [cap(.074, .6, -.39), 1], legR: [cap(.074, .6, -.39), 1], hair: [new T.SphereGeometry(.124, 14, 9, 0, 7, 0, 1.75).rotateX(.42).translate(0, 1.665, .012), 3],
     tud: [new T.LatheGeometry([[.235, 1.3], [.2, 1.42], [.125, 1.53], [.137, 1.66], [.1, 1.76], [0, 1.795]].map(q => new T.Vector2(...q)), 16, .62, Math.PI * 2 - 1.24).rotateY(Math.PI), 3], skirt: [new T.CylinderGeometry(.165, .235, .84, 14, 1, true).translate(0, .56, 0), 0] };

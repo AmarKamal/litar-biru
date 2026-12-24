@@ -2,6 +2,8 @@
 
 Practise the Malaysian car licence test (class D manual, DA auto) in the browser, from the driver's seat of a Perodua Axia-size car. It covers the checks before driving, the litar, a real road test with traffic, and the routine after driving.
 
+**Cikgu Aini**, your driving teacher, sits beside you. She explains each step, points at what to look for, watches your speed, gear, lane and signals, and has her own brake.
+
 Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, no server, no account. Results are saved in `localStorage`.
 
 ![Driving on the real road](docs/jalan-raya.jpg)
@@ -19,12 +21,14 @@ The centre screen shows the time and trip. In Free drive and Street drive it bec
 | Hill start | On a phone |
 |---|---|
 | ![Hill start](docs/bukit.jpg) | ![Phone layout](docs/telefon.jpg) |
+| **Evening** | **Rain** |
+| ![Evening](docs/petang.jpg) | ![Rain](docs/hujan.jpg) |
 
 ## Play
 
 **https://amarkamal.github.io/litar-biru/**
 
-New here? Press **Learn to drive** in the menu: 13 short steps, with an arrow on the control to use.
+New here? Press **Learn to drive** in the menu: 15 short steps with Cikgu Aini, with an arrow on the control to use.
 
 Android app: download `litar-biru.apk` from [Releases](https://github.com/AmarKamal/litar-biru/releases/tag/apk). It is built from [app/](app/README.md).
 
@@ -49,7 +53,8 @@ Then open http://localhost:8000. An internet connection is needed for three.js a
 | After driving | Handbrake, neutral, engine off, belt, look before opening the door |
 
 - Manual has a real clutch: it can stall, creep and hold on the hill at the biting point.
-- Practice mode coaches you. **Take the full test** runs every part and ends with a result slip.
+- Practice mode coaches you. Tap Cikgu Aini's picture to hear her again, or turn her off in Settings. She stays quiet in the full test.
+- **Take the full test** runs every part and ends with a result slip.
 - **Skip step** and **Skip part** move on, but skipped parts never count as passed.
 - Six car colours. Day, evening and rain. Bahasa Melayu and English.
 
@@ -108,6 +113,8 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `index.html` | Page and styles |
 | `data.js` | Test content, steps, marks and sources. Edit this to change what the game teaches |
 | `core.js` | Car physics, litar layout, road paths |
+| `look.js` | The look: baked sunlight and soil, materials, trees, grass, far traffic. Also what keeps drawing light |
+| `teacher.js` | Cikgu Aini: what she sees, says and points at, and her brake |
 | `crash.js` | Crash physics and damage: dents, glass, loose parts, wheels, airbag |
 | `mod.js` | "Use your own car": shows a .kn5 model from the player's own computer |
 | `life.js` | People around town and drivers who honk |
