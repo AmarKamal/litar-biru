@@ -8,6 +8,8 @@ Plain HTML and JavaScript with [three.js](https://threejs.org). No build step, n
 
 ![The training car](docs/kereta.jpg)
 
+![Town traffic with motorbikes and people](docs/bandar.jpg)
+
 ![Inside the car, with the digital meter and reverse camera](docs/dalam.jpg)
 
 The centre screen shows the time and trip. In Free drive and Street drive it becomes a reverse camera when you select R. Lessons keep the camera off, so you practise with the mirrors.
@@ -108,6 +110,7 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `core.js` | Car physics, litar layout, road paths |
 | `crash.js` | Crash physics and damage: dents, glass, loose parts, wheels, airbag |
 | `mod.js` | "Use your own car": shows a .kn5 model from the player's own computer |
+| `life.js` | People around town and drivers who honk |
 | `play.js` | Stars, progress, goals, checkpoints and drift points |
 | `race.js` | Street drive: arcade handling, drifts, nitro, chase camera |
 | `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |

@@ -25,7 +25,7 @@ const RW = {
     if (on) { this.pts += sp * Math.min(1, b) * dt * 9; this.dt += dt; this.gap = 0; if (this.pts > 25) { const m = this.mult(); this.msg(`Drift ${Math.round(this.pts)}${m > 1 ? ' ×' + m : ''}`); if (m > (this.m || 1)) this.ding(700 + m * 130, .06); this.m = m; } }
     else if (this.pts && (this.gap += dt) > .7) { const n = Math.round(this.pts) * this.mult(); this.pts = this.dt = 0; this.m = 1; if (n > 50) { const best = n > (DB.bd || 0); if (best) { DB.bd = n; save(); } this.add(n, best && n > 200 ? t(['Drift terbaik!', 'Best drift!']) : 'Drift'); RC.nos = Math.min(1, RC.nos + n / 3000); this.good(); } }
     // close passes: near another car at speed, and no touch until it is behind
-    for (const a of AI) if (!a.off) { const d = Math.hypot(a.x - car.x, a.z - car.z); if (d < 3.4 && sp > 11 && !a.nm) a.nm = clock; else if (a.nm && d > 8) { if (a.nm > 0 && this.hitT < a.nm - .5) { this.add(250, t(['Nyaris!', 'Close one!'])); RC.nos = Math.min(1, RC.nos + .15); this.step(); } a.nm = 0; } }
+    for (const a of AI) if (!a.off) { const d = Math.hypot(a.x - car.x, a.z - car.z); if (d < 3.4 && sp > 11 && !a.nm) a.nm = clock; else if (a.nm && d > 8) { if (a.nm > 0 && this.hitT < a.nm - .5) { LIFE.honk(a, 1); this.add(250, t(['Nyaris!', 'Close one!'])); RC.nos = Math.min(1, RC.nos + .15); this.step(); } a.nm = 0; } }
     $('#rush').style.opacity = calm ? 0 : Math.min(.55, RC.on * .4 + Math.max(0, sp - 28) * .009).toFixed(2);
   },
   pick(skip) { // where to go next: a place not found yet, or a checkpoint on the road
