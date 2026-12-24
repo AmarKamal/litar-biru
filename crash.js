@@ -84,7 +84,7 @@ const DM = {
 
   damage(q, J) {
     const c = car, [nx, nz] = this.local(q.nx, q.nz), lx = q.lx, lz = q.lz, hp = this.hp, front = lz < -2.6, rear = lz > .1, side = Math.abs(lx) > .7 && !(front && Math.abs(nx) < .5) && !(rear && Math.abs(nx) < .5) ? Math.sign(lx) : 0; this.on = true; this.total += J; const add = (k, v) => { hp[k] = (hp[k] || 0) + v; };
-    Snd.crash(J, q.wood); FEEL.kick(Math.min(3, J * .4)); buzz(J > 5 ? [90, 40, 70] : 45);
+    Snd.crash(J, q.wood); RW.crash(J); FEEL.kick(Math.min(3, J * .4)); buzz(J > 5 ? [90, 40, 70] : 45);
     // the bump: the body jumps on its springs, leans away and the nose or tail lifts
     this.vy += Math.min(2.4, J * .2); this.vr += nx * -Math.min(2.2, J * .16); this.vp += nz * -Math.min(1.6, J * .11); FEEL.pv += nz * Math.min(1.2, J * .07); FEEL.rv += -nx * Math.min(1.2, J * .07);
     this.bend.hit({ x: lx, z: lz, nx, nz, D: Math.min(.46, (.0085 * J + .001 * J * J) * (q.thin ? 1.35 : 1)), W: q.W, top: q.thin && q.wood ? .55 : .3 });

@@ -108,6 +108,7 @@ The game uses a Malay (`ms-MY`) voice if the device has one, and stays silent if
 | `core.js` | Car physics, litar layout, road paths |
 | `crash.js` | Crash physics and damage: dents, glass, loose parts, wheels, airbag |
 | `mod.js` | "Use your own car": shows a .kn5 model from the player's own computer |
+| `play.js` | Stars, progress, goals, checkpoints and drift points |
 | `race.js` | Street drive: arcade handling, drifts, nitro, chase camera |
 | `sound.js` | Engine, gears, tyres, wind and every other car sound, made in code |
 | `world.js` | 3D world, car and cabin |
